@@ -9,9 +9,12 @@ import (
 	"time"
 
 	"billflow/backend/internal/config"
+	"billflow/backend/internal/delivery/http/handler"
 	"billflow/backend/internal/delivery/http/router"
 	"billflow/backend/internal/infrastructure/cache"
 	"billflow/backend/internal/infrastructure/database"
+	"billflow/backend/internal/infrastructure/security"
+	"billflow/backend/internal/usecase/auth"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/rs/zerolog"
@@ -33,6 +36,10 @@ func run(ctx context.Context, logger zerolog.Logger) error {
 	if err != nil {
 		return err
 	}
+	authConfig, err := config.LoadAuth()
+	if err != nil {
+		return err
+	}
 
 	db, err := database.Open(ctx, cfg.DatabaseURL)
 	if err != nil {
@@ -46,9 +53,17 @@ func run(ctx context.Context, logger zerolog.Logger) error {
 	}
 	defer redis.Close()
 
+	authStore := cache.NewAuthStore(redis)
+	tokenSigner := security.NewJWT(authConfig.SigningKey, authConfig.Issuer, authConfig.AccessTTL)
+	authService, err := auth.New(database.NewUsers(db), security.Argon2id{}, tokenSigner, authStore, authConfig.RefreshTTL)
+	if err != nil {
+		return err
+	}
+
 	app := router.New(db.Ping, func(ctx context.Context) error {
 		return redis.Ping(ctx).Err()
 	})
+	router.RegisterAuth(app, handler.NewAuth(authService, authStore))
 
 	logger.Info().Str("port", cfg.Port).Msg("BillFlow API starting")
 	serverErr := make(chan error, 1)

@@ -4,9 +4,12 @@ go 1.26.0
 
 require (
 	github.com/gofiber/fiber/v2 v2.52.12
+	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/redis/go-redis/v9 v9.23.0
 	github.com/rs/zerolog v1.34.0
+	golang.org/x/crypto v0.53.0
+	golang.org/x/term v0.44.0
 )
 
 require (

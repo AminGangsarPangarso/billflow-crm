@@ -11,7 +11,7 @@ A CRM and billing application built with Next.js, Go, PostgreSQL, and Docker.
 
 ## Run locally using Docker
 
-1. Copy `.env.example` to `.env` and change `POSTGRES_PASSWORD` and the password in `DATABASE_URL` to the **same** value.
+1. Copy `.env.example` to `.env` and change `POSTGRES_PASSWORD` and the password in `DATABASE_URL` to the **same** value. Set `AUTH_JWT_SECRET` as described in the [authentication guide](backend/AUTHENTICATION.md).
 2. Run `docker compose up --build` for the full stack, or `docker compose up --build backend` for the API and its dependencies.
 3. Check http://localhost:8080/health for liveness and http://localhost:8080/ready for PostgreSQL and Redis connectivity. The frontend is at http://localhost:3000.
 
@@ -22,9 +22,16 @@ Docker Compose is intended for local development. Do not deploy the sample datab
 ## Run without Docker
 
 - Frontend: `cd frontend && npm install && npm run dev`
-- Backend: With Go 1.26+ and reachable PostgreSQL and Redis instances, set `DATABASE_URL` and `REDIS_URL` in your shell. Then run `cd backend` and `go run ./cmd/api`. The Compose hostnames in `.env.example` are for containers. Use addresses reachable from your host when running Go directly.
+- Backend: With Go 1.26+ and reachable PostgreSQL and Redis instances, set `DATABASE_URL`, `REDIS_URL`, and `AUTH_JWT_SECRET` in your shell. Then run `cd backend` and `go run ./cmd/api`. The Compose hostnames in `.env.example` are for containers. Use addresses reachable from your host when running Go directly.
 
 `GET /ready` returns HTTP 503 when either dependency is unavailable.
+
+## Authentication
+
+The API exposes login, refresh, logout, and your current profile under
+`/v1/auth`. The [authentication guide](backend/AUTHENTICATION.md) covers
+configuration, first-admin creation, Postman requests, the Go interfaces, and
+automated tests.
 
 ## Database migrations
 

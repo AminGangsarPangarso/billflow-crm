@@ -22,3 +22,11 @@ func New(postgresPing, redisPing func(context.Context) error) *fiber.App {
 	app.Get("/ready", handler.Readiness(postgresPing, redisPing))
 	return app
 }
+
+func RegisterAuth(app *fiber.App, h *handler.Auth) {
+	group := app.Group("/v1/auth")
+	group.Post("/login", handler.NoStore, h.Login)
+	group.Post("/refresh", handler.NoStore, h.Refresh)
+	group.Post("/logout", handler.NoStore, h.Logout)
+	group.Get("/me", handler.NoStore, h.RequireAuthentication, h.Me)
+}
