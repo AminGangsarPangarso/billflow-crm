@@ -1,0 +1,15 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "go build -o ./tmp/billflow-api ./cmd/api"
+entrypoint = ["./tmp/billflow-api"]
+include_dir = ["cmd", "internal"]
+include_ext = ["go"]
+exclude_dir = ["tmp"]
+exclude_regex = ["_test\\.go$"]
+poll = true
+poll_interval = 500
+delay = 300
+send_interrupt = true
+kill_delay = "5s"

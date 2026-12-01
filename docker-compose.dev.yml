@@ -1,0 +1,24 @@
+services:
+  backend:
+    image: ${COMPOSE_PROJECT_NAME:-billflow-crm}-backend-dev
+    build:
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./backend:/app
+    tmpfs:
+      - /app/tmp:exec
+    healthcheck:
+      start_period: 60s
+
+  frontend:
+    image: ${COMPOSE_PROJECT_NAME:-billflow-crm}-frontend-dev
+    build:
+      dockerfile: Dockerfile.dev
+    environment:
+      WATCHPACK_POLLING: "${WATCHPACK_POLLING:-1000}"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    healthcheck:
+      start_period: 60s

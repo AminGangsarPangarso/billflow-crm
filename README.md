@@ -15,9 +15,49 @@ A CRM and billing application built with Next.js, Go, PostgreSQL, and Docker.
 2. Run `docker compose up --build` for the full stack, or `docker compose up --build backend` for the API and its dependencies.
 3. Check http://localhost:8080/health for liveness and http://localhost:8080/ready for PostgreSQL and Redis connectivity. The frontend is at http://localhost:3000.
 
-PostgreSQL and Redis are only accessible on the Compose network. If you change `API_PORT`, use that port for the health checks from your host and update `NEXT_PUBLIC_API_URL` to match.
+If you change `API_PORT`, use that port for the health checks from your host and update `NEXT_PUBLIC_API_URL` to match.
 
 Docker Compose is intended for local development. Do not deploy the sample database credentials.
+
+### Development mode
+
+Run from the repository root with the existing `.env`:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+```
+
+| Task | Command |
+| --- | --- |
+| Follow Go API logs | `docker compose -f docker-compose.yml -f docker-compose.dev.yml logs -f backend` |
+| Follow Next.js logs | `docker compose -f docker-compose.yml -f docker-compose.dev.yml logs -f frontend` |
+| Stop the apps and leave the database and Redis running | `docker compose -f docker-compose.yml -f docker-compose.dev.yml stop backend frontend` |
+| Stop all services and retain volumes | `docker compose -f docker-compose.yml -f docker-compose.dev.yml stop` |
+| Start or switch to production-like mode | `docker compose up -d --build` |
+
+Use the same Compose project name in both modes so PostgreSQL reuses its
+existing named volume. Migrations and initial-admin creation remain manual.
+The API and frontend use ports 8080 and 3000 by default. The backend connects
+to PostgreSQL and Redis over the Compose network. DBeaver can reach PostgreSQL
+on `127.0.0.1:5433`, and Redis stays on the Compose network.
+
+Air polls the Windows bind mount and rebuilds and restarts `./cmd/api` after
+Go source changes. Next.js uses `npm run dev` with Webpack polling and keeps
+Linux `node_modules` and `.next` in Docker-managed volumes. Source edits
+trigger reload without rebuilding images. Open http://localhost:3000 for hot reload.
+On hosts with reliable file events,
+set `WATCHPACK_POLLING=false` before starting Compose to disable frontend
+polling.
+
+Rebuild for dependency, Dockerfile, or development image changes. When frontend
+dependencies change, renew the frontend's anonymous dependency and build-cache
+volumes so the container picks up the rebuilt dependencies:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build --renew-anon-volumes --no-deps frontend
+```
+
+Restart the backend development service after editing `backend/.air.toml`.
 
 ## Run without Docker
 

@@ -67,6 +67,7 @@ func run(ctx context.Context, logger zerolog.Logger) error {
 	authHandler := handler.NewAuth(authService, authStore)
 	router.RegisterAuth(app, authHandler)
 	router.RegisterCRM(app, authHandler, handler.NewCRM(crm.New(database.NewCRM(db))))
+	router.RegisterProducts(app, authHandler, handler.NewProducts(crm.NewProducts(database.NewCRM(db))))
 
 	logger.Info().Str("port", cfg.Port).Msg("BillFlow API starting")
 	serverErr := make(chan error, 1)
