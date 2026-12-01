@@ -15,6 +15,7 @@ import (
 	"billflow/backend/internal/infrastructure/database"
 	"billflow/backend/internal/infrastructure/security"
 	"billflow/backend/internal/usecase/auth"
+	"billflow/backend/internal/usecase/crm"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/rs/zerolog"
@@ -63,7 +64,9 @@ func run(ctx context.Context, logger zerolog.Logger) error {
 	app := router.New(db.Ping, func(ctx context.Context) error {
 		return redis.Ping(ctx).Err()
 	})
-	router.RegisterAuth(app, handler.NewAuth(authService, authStore))
+	authHandler := handler.NewAuth(authService, authStore)
+	router.RegisterAuth(app, authHandler)
+	router.RegisterCRM(app, authHandler, handler.NewCRM(crm.New(database.NewCRM(db))))
 
 	logger.Info().Str("port", cfg.Port).Msg("BillFlow API starting")
 	serverErr := make(chan error, 1)
